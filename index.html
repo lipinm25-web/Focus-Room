@@ -1,0 +1,196 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Focus Room</title>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@300;400;500&family=Syne:wght@400;600;700;800&display=swap" rel="stylesheet"/>
+  <link rel="stylesheet" href="style.css"/>
+</head>
+<body>
+<div class="noise"></div>
+<div class="app">
+
+  <!-- HEADER -->
+  <header>
+    <div class="logo">
+      <div class="logo-dot"></div>
+      FocusRoom
+    </div>
+    <div class="header-right">
+      <div class="streak-badge">🔥 12 day streak</div>
+      <button class="btn-primary" onclick="openModal()">+ Join Room</button>
+    </div>
+  </header>
+
+  <!-- MAIN LAYOUT -->
+  <div class="main">
+
+    <!-- LEFT SIDEBAR -->
+    <div class="sidebar-left">
+      <div>
+        <div class="section-label">Active Rooms</div>
+        <div class="room-item active">
+          <div class="room-info">
+            <div class="room-name"><span class="live-dot"></span>Deep Work</div>
+            <div class="room-meta">25 min pomodoro</div>
+          </div>
+          <div class="room-count">8</div>
+        </div>
+        <div class="room-item">
+          <div class="room-info">
+            <div class="room-name">Exam Prep</div>
+            <div class="room-meta">50 min sessions</div>
+          </div>
+          <div class="room-count">14</div>
+        </div>
+        <div class="room-item">
+          <div class="room-info">
+            <div class="room-name">Creative Zone</div>
+            <div class="room-meta">90 min flow</div>
+          </div>
+          <div class="room-count">5</div>
+        </div>
+        <div class="room-item">
+          <div class="room-info">
+            <div class="room-name">Coding Sprint</div>
+            <div class="room-meta">25 min pomodoro</div>
+          </div>
+          <div class="room-count">11</div>
+        </div>
+      </div>
+
+      <div>
+        <div class="section-label">My Stats — Today</div>
+        <div class="stats-grid">
+          <div class="stat-box">
+            <div class="stat-val green">4h 20m</div>
+            <div class="stat-lbl">Focus Time</div>
+          </div>
+          <div class="stat-box">
+            <div class="stat-val blue">7</div>
+            <div class="stat-lbl">Sessions</div>
+          </div>
+          <div class="stat-box">
+            <div class="stat-val pink">12</div>
+            <div class="stat-lbl">Day Streak</div>
+          </div>
+          <div class="stat-box">
+            <div class="stat-val" style="color:var(--text)">23h</div>
+            <div class="stat-lbl">This Week</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- CENTER -->
+    <div class="center">
+
+      <!-- TIMER CARD -->
+      <div class="timer-card">
+        <div class="room-title-area">
+          <div class="room-tag">● Deep Work Room</div>
+          <div class="room-heading">Stay locked in. You've got this.</div>
+        </div>
+
+        <div class="session-modes">
+          <div class="mode-pill active" onclick="setMode(this,'25:00')">Pomodoro</div>
+          <div class="mode-pill" onclick="setMode(this,'50:00')">Deep Work</div>
+          <div class="mode-pill" onclick="setMode(this,'05:00')">Short Break</div>
+        </div>
+
+        <div class="timer-ring-wrap">
+          <svg class="timer-svg" viewBox="0 0 180 180">
+            <circle class="ring-bg" cx="90" cy="90" r="85"/>
+            <circle class="ring-fill" id="ringFill" cx="90" cy="90" r="85"/>
+          </svg>
+          <div class="timer-inner">
+            <div class="timer-display" id="timerDisplay">24:13</div>
+            <div class="timer-phase" id="timerPhase">FOCUSING</div>
+          </div>
+        </div>
+
+        <div class="timer-controls">
+          <button class="btn-ctrl" onclick="restartTimer()">↺</button>
+          <button class="btn-play" id="playBtn" onclick="toggleTimer()">▶</button>
+          <button class="btn-ctrl" onclick="skipTimer()">⏭</button>
+        </div>
+      </div>
+
+      <!-- PARTICIPANTS -->
+      <div class="participants-section">
+        <div class="section-header">
+          <div class="section-label" style="margin:0">Focusing Now</div>
+          <div class="online-count">
+            <span class="live-dot" style="width:5px;height:5px"></span>8 online
+          </div>
+        </div>
+        <div class="participants-grid" id="participantsGrid"></div>
+      </div>
+
+    </div>
+
+    <!-- RIGHT SIDEBAR -->
+    <div class="sidebar-right">
+
+      <div>
+        <div class="section-label">Your Task</div>
+        <div class="task-input-wrap">
+          <input class="task-input" type="text" placeholder="What are you working on?" value="Build Focus Room frontend"/>
+          <button class="btn-secondary">Update Task</button>
+        </div>
+      </div>
+
+      <div>
+        <div class="section-label">Today's Activity</div>
+        <div class="feed" id="activityFeed"></div>
+      </div>
+
+      <div>
+        <div class="section-label">Weekly Leaderboard</div>
+        <div class="leaderboard" id="leaderboard"></div>
+      </div>
+
+    </div>
+  </div>
+</div>
+
+<!-- JOIN ROOM MODAL -->
+<div class="modal-overlay" id="modalOverlay" onclick="closeModalOutside(event)">
+  <div class="modal">
+    <div class="modal-title">Join a Focus Room</div>
+    <div class="modal-desc">Pick a room that matches your session style. Everyone works silently — no chat, just presence.</div>
+    <div class="room-options">
+      <div class="room-option" onclick="joinRoom('Deep Work')">
+        <div>
+          <div class="room-option-name">Deep Work</div>
+          <div class="room-option-meta">25 min • 8 focusing now</div>
+        </div>
+        <div class="tag">POPULAR</div>
+      </div>
+      <div class="room-option" onclick="joinRoom('Exam Prep')">
+        <div>
+          <div class="room-option-name">Exam Prep</div>
+          <div class="room-option-meta">50 min • 14 focusing now</div>
+        </div>
+        <div class="tag">BUSY</div>
+      </div>
+      <div class="room-option" onclick="joinRoom('Creative Zone')">
+        <div>
+          <div class="room-option-name">Creative Zone</div>
+          <div class="room-option-meta">90 min • 5 focusing now</div>
+        </div>
+      </div>
+      <div class="room-option" onclick="joinRoom('Coding Sprint')">
+        <div>
+          <div class="room-option-name">Coding Sprint</div>
+          <div class="room-option-meta">25 min • 11 focusing now</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script src="script.js"></script>
+</body>
+</html>
